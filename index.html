@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taverna do Dragão — RPG D&D 5e</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d0f;--bg2:#141418;--bg3:#1a1a20;--bg4:#222228;
+  --gold:#c9a84c;--gold2:#e8c97a;--gold3:#f5dfa0;
+  --red:#8b2020;--red2:#c0392b;
+  --text:#e8e0d0;--text2:#a89880;--text3:#6b6055;
+  --border:#2a2520;--border2:#3a342e;
+  --purple:#4a2070;--purple2:#6b35a0;
+  --success:#2a6b3a;--success2:#3d9b52;
+}
+body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;font-family:'Georgia',serif}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* NAV */
+#nav{background:var(--bg2);border-bottom:1px solid var(--gold);display:flex;align-items:center;padding:0 1.5rem;position:sticky;top:0;z-index:100;gap:0}
+#nav-logo{font-size:1.3rem;color:var(--gold);font-style:italic;letter-spacing:.05em;margin-right:auto;text-shadow:0 0 20px rgba(201,168,76,.3);white-space:nowrap;padding:1rem 0}
+.nav-btn{background:none;border:none;color:var(--text2);cursor:pointer;padding:.75rem 1rem;font-family:inherit;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;transition:color .2s,border-bottom .2s;border-bottom:2px solid transparent;white-space:nowrap}
+.nav-btn:hover{color:var(--gold)}
+.nav-btn.active{color:var(--gold2);border-bottom-color:var(--gold)}
+
+/* PAGES */
+.page{display:none;min-height:calc(100vh - 56px);padding:2rem}
+.page.active{display:block}
+
+/* TYPOGRAPHY */
+h1{font-size:2rem;color:var(--gold);margin-bottom:.5rem;font-style:italic}
+h2{font-size:1.4rem;color:var(--gold2);margin-bottom:.75rem}
+h3{font-size:1.1rem;color:var(--text);margin-bottom:.5rem;font-weight:bold}
+p{color:var(--text2);line-height:1.7;margin-bottom:.75rem}
+.subtitle{color:var(--text2);font-style:italic;margin-bottom:2rem;font-size:.9rem}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:1.5rem;margin-bottom:1rem}
+.card-gold{border-color:var(--gold);box-shadow:0 0 15px rgba(201,168,76,.1)}
+
+/* BUTTONS */
+.btn{background:none;border:1px solid var(--gold);color:var(--gold);padding:.5rem 1.25rem;border-radius:4px;cursor:pointer;font-family:inherit;font-size:.85rem;letter-spacing:.05em;transition:all .2s}
+.btn:hover{background:var(--gold);color:var(--bg)}
+.btn-sm{padding:.35rem .85rem;font-size:.8rem}
+.btn-red{border-color:var(--red2);color:var(--red2)}
+.btn-red:hover{background:var(--red2);color:#fff}
+.btn-green{border-color:var(--success2);color:var(--success2)}
+.btn-green:hover{background:var(--success2);color:#fff}
+.btn-solid{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.btn-solid:hover{background:var(--gold2)}
+
+/* FORMS */
+.form-group{margin-bottom:1rem}
+label{display:block;color:var(--text2);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.4rem}
+input,select,textarea{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:.6rem .9rem;border-radius:4px;font-family:inherit;font-size:.9rem;width:100%;transition:border-color .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 8px rgba(201,168,76,.2)}
+textarea{resize:vertical;min-height:100px}
+select option{background:var(--bg3)}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.grid-6{display:grid;grid-template-columns:repeat(6,1fr);gap:.75rem}
+@media(max-width:700px){.grid-2,.grid-3,.grid-6{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.grid-2,.grid-3,.grid-6{grid-template-columns:1fr}}
+
+/* STAT BOX */
+.stat-box{background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:.75rem;text-align:center}
+.stat-box .val{font-size:1.6rem;color:var(--gold);font-weight:bold;line-height:1}
+.stat-box .mod{font-size:.8rem;color:var(--text2);margin:.2rem 0}
+.stat-box .name{font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+
+/* BADGE */
+.badge{display:inline-block;padding:.2rem .6rem;border-radius:3px;font-size:.75rem;letter-spacing:.04em}
+.badge-gold{background:rgba(201,168,76,.15);border:1px solid var(--gold);color:var(--gold)}
+.badge-red{background:rgba(192,57,43,.15);border:1px solid var(--red2);color:var(--red2)}
+.badge-green{background:rgba(61,155,82,.15);border:1px solid var(--success2);color:var(--success2)}
+.badge-purple{background:rgba(107,53,160,.15);border:1px solid var(--purple2);color:var(--purple2)}
+
+/* HP BAR */
+.hp-bar{background:var(--border);border-radius:4px;height:10px;overflow:hidden;margin:.4rem 0}
+.hp-fill{background:linear-gradient(90deg,var(--red2),#e74c3c);height:100%;transition:width .5s;border-radius:4px}
+
+.divider{border:none;border-top:1px solid var(--border2);margin:1.5rem 0}
+.divider-gold{border-top-color:var(--gold);opacity:.3}
+
+/* MODAL */
+#modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;align-items:center;justify-content:center;padding:1rem}
+#modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--gold);border-radius:8px;padding:2rem;max-width:650px;width:100%;max-height:85vh;overflow-y:auto;position:relative}
+.modal-close{position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--text3);cursor:pointer;font-size:1.2rem}
+
+/* TOAST */
+#toast{position:fixed;bottom:2rem;right:2rem;z-index:2000;display:flex;flex-direction:column;gap:.5rem}
+.toast-item{background:var(--bg3);border:1px solid var(--gold);border-radius:6px;padding:.75rem 1.25rem;color:var(--text);font-size:.85rem;animation:slideIn .3s ease;max-width:300px}
+.toast-item.red{border-color:var(--red2);color:#e74c3c}
+.toast-item.green{border-color:var(--success2);color:var(--success2)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:none;opacity:1}}
+
+/* CHAT */
+#chat-container{display:grid;grid-template-columns:1fr 280px;gap:1rem;height:calc(100vh - 120px)}
+@media(max-width:768px){#chat-container{grid-template-columns:1fr}#chat-sidebar{display:none}}
+#chat-main{display:flex;flex-direction:column;gap:1rem}
+#chat-messages{flex:1;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.75rem}
+.msg{padding:.75rem 1rem;border-radius:6px;max-width:85%;font-size:.9rem;line-height:1.6}
+.msg-gm{background:rgba(74,32,112,.3);border:1px solid var(--purple2);align-self:flex-start;color:var(--text)}
+.msg-gm strong{color:var(--purple2)}
+.msg-player{background:var(--bg3);border:1px solid var(--border2);align-self:flex-end;color:var(--text)}
+.msg-player strong{color:var(--gold2)}
+.msg-system{background:rgba(139,32,32,.1);border:1px solid var(--red);text-align:center;align-self:center;color:var(--red2);font-style:italic;font-size:.8rem;max-width:90%}
+#chat-input-area{display:flex;gap:.5rem}
+#chat-input-area input{flex:1}
+#chat-sidebar{display:flex;flex-direction:column;gap:1rem;overflow-y:auto}
+.sidebar-card{background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:1rem;flex-shrink:0}
+.sidebar-card h3{font-size:.9rem;color:var(--gold);margin-bottom:.75rem;border-bottom:1px solid var(--border2);padding-bottom:.5rem}
+.inv-item{display:flex;justify-content:space-between;align-items:center;padding:.35rem 0;border-bottom:1px solid var(--border);font-size:.82rem;color:var(--text2)}
+.inv-item:last-child{border-bottom:none}
+.shortcut-btn{width:100%;text-align:left;background:var(--bg3);border:1px solid var(--border2);color:var(--text2);padding:.5rem .75rem;border-radius:4px;cursor:pointer;font-family:inherit;font-size:.8rem;margin-bottom:.4rem;transition:all .2s}
+.shortcut-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ROOMS */
+.room-card{background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:1.25rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;transition:border-color .2s;flex-wrap:wrap;gap:1rem}
+.room-card:hover{border-color:var(--gold)}
+
+/* RULES */
+.rule-section{margin-bottom:2rem}
+.rule-section h2{border-left:3px solid var(--gold);padding-left:.75rem;margin-bottom:1rem}
+.rule-table{width:100%;border-collapse:collapse;font-size:.85rem;margin:.75rem 0;overflow-x:auto;display:block}
+.rule-table th{background:var(--bg3);color:var(--gold2);padding:.5rem .75rem;text-align:left;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--border2);white-space:nowrap}
+.rule-table td{padding:.5rem .75rem;border-bottom:1px solid var(--border);color:var(--text2)}
+.rule-table tr:last-child td{border-bottom:none}
+
+/* CS MINI */
+.cs-mini{display:flex;flex-direction:column;gap:.3rem}
+.cs-row{display:flex;justify-content:space-between;padding:.3rem .5rem;background:var(--bg3);border-radius:3px;color:var(--text2);font-size:.82rem}
+.cs-row span:last-child{color:var(--text);font-weight:bold}
+
+/* LOADING */
+.loading{display:flex;gap:.3rem;align-items:center;color:var(--text2);font-style:italic;font-size:.85rem}
+.dot{width:6px;height:6px;background:var(--gold);border-radius:50%;animation:pulse .8s ease-in-out infinite}
+.dot:nth-child(2){animation-delay:.15s}
+.dot:nth-child(3){animation-delay:.3s}
+@keyframes pulse{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<div id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-content">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<nav id="nav">
+  <div id="nav-logo">⚔ Taverna do Dragão</div>
+  <button class="nav-btn active" onclick="showPage('home')">Início</button>
+  <button class="nav-btn" onclick="showPage('characters')">Personagens</button>
+  <button class="nav-btn" onclick="showPage('rooms')">Salas</button>
+  <button class="nav-btn" onclick="showPage('rules')">Regras</button>
+</nav>
+
+<!-- HOME -->
+<div id="page-home" class="page active">
+  <div style="max-width:700px;margin:3rem auto;text-align:center">
+    <div style="font-size:3rem;margin-bottom:1rem;color:var(--gold);text-shadow:0 0 30px rgba(201,168,76,.4)">⚔️🐉📜</div>
+    <h1 style="font-size:2.5rem;margin-bottom:.5rem">Taverna do Dragão</h1>
+    <p class="subtitle" style="font-size:1.05rem">Plataforma de RPG de Mesa com Mestre IA · Baseado em D&D 5ª Edição</p>
+    <hr class="divider divider-gold">
+    <div class="grid-3" style="margin:2rem 0">
+      <div class="card" style="text-align:center;cursor:pointer" onclick="showPage('characters')">
+        <div style="font-size:2rem;margin-bottom:.5rem">🧙</div>
+        <h3>Personagens</h3>
+        <p style="font-size:.85rem">Crie e gerencie suas fichas D&D 5e com atualização em tempo real.</p>
+      </div>
+      <div class="card" style="text-align:center;cursor:pointer" onclick="showPage('rooms')">
+        <div style="font-size:2rem;margin-bottom:.5rem">🏰</div>
+        <h3>Salas de Jogo</h3>
+        <p style="font-size:.85rem">Entre ou crie salas com até 4 jogadores e Mestre IA.</p>
+      </div>
+      <div class="card" style="text-align:center;cursor:pointer" onclick="showPage('rules')">
+        <div style="font-size:2rem;margin-bottom:.5rem">📖</div>
+        <h3>Regras D&D 5e</h3>
+        <p style="font-size:.85rem">Consulte as regras essenciais da 5ª Edição.</p>
+      </div>
+    </div>
+    <div class="card card-gold" style="text-align:left">
+      <h3 style="color:var(--gold);margin-bottom:.5rem">🤖 Mestre da Partida — Inteligência Artificial</h3>
+      <p style="margin:0;font-size:.9rem">Nosso Mestre IA conhece todas as regras de D&D 5e, gerencia combates, cria narrativas épicas e adapta o mundo às ações dos jogadores. Ele lê as fichas de todos os personagens e o universo criado para a partida em tempo real.</p>
+    </div>
+    <div style="margin-top:2rem;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-solid" onclick="openCreateCharModal()">Criar Personagem</button>
+      <button class="btn" onclick="openCreateRoomModal()">Criar Sala de Jogo</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHARACTERS -->
+<div id="page-characters" class="page">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem">
+    <div><h1>Personagens</h1><p class="subtitle">Crie e gerencie suas fichas de personagem D&D 5e.</p></div>
+    <button class="btn btn-solid" onclick="openCreateCharModal()">+ Novo Personagem</button>
+  </div>
+  <div id="char-list"></div>
+</div>
+
+<!-- ROOMS -->
+<div id="page-rooms" class="page">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem">
+    <div><h1>Salas de Jogo</h1><p class="subtitle">Junte-se a uma aventura ou crie a sua própria.</p></div>
+    <button class="btn btn-solid" onclick="openCreateRoomModal()">+ Criar Sala</button>
+  </div>
+  <div id="rooms-list"></div>
+</div>
+
+<!-- GAME ROOM -->
+<div id="page-game" class="page" style="padding:1rem">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem">
+    <div>
+      <h2 id="game-room-name" style="margin:0"></h2>
+      <span id="game-world-name" style="color:var(--text3);font-size:.8rem;font-style:italic"></span>
+    </div>
+    <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+      <span id="game-players-badge" class="badge badge-gold"></span>
+      <button class="btn btn-sm btn-red" onclick="leaveGame()">Sair da Sala</button>
+    </div>
+  </div>
+  <div id="chat-container">
+    <div id="chat-main">
+      <div id="chat-messages"></div>
+      <div id="chat-input-area">
+        <input type="text" id="chat-input" placeholder="Descreva sua ação ou fale algo..." onkeydown="if(event.key==='Enter')sendMessage()">
+        <button class="btn" onclick="sendMessage()">Enviar</button>
+        <button class="btn btn-sm" onclick="rollDice()" title="Rolar d20">🎲</button>
+      </div>
+    </div>
+    <div id="chat-sidebar">
+      <div class="sidebar-card">
+        <h3>⚡ Atalhos</h3>
+        <button class="shortcut-btn" onclick="openSheetInGame()">📋 Ver Ficha</button>
+        <button class="shortcut-btn" onclick="openInventoryModal()">🎒 Inventário</button>
+        <button class="shortcut-btn" onclick="rollDice()">🎲 Rolar d20</button>
+        <button class="shortcut-btn" onclick="rollDiceCustom()">🎲 Dado Personalizado</button>
+        <button class="shortcut-btn" onclick="sendQuickAction('Verifico meu estado atual e peço ao Mestre um resumo da situação.')">📊 Status da Partida</button>
+      </div>
+      <div class="sidebar-card" id="sidebar-char-info">
+        <h3>🧙 Seu Personagem</h3>
+        <div id="sidebar-char-content"></div>
+      </div>
+      <div class="sidebar-card" id="sidebar-inventory">
+        <h3>🎒 Inventário</h3>
+        <div id="sidebar-inv-content"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RULES -->
+<div id="page-rules" class="page" style="max-width:900px;margin:0 auto">
+  <h1>Regras D&D 5ª Edição</h1>
+  <p class="subtitle">Referência rápida das regras essenciais para jogar Dungeons & Dragons.</p>
+
+  <div class="rule-section">
+    <h2>Atributos Base</h2>
+    <p>Todos os personagens possuem 6 atributos que definem suas capacidades inatas:</p>
+    <table class="rule-table">
+      <tr><th>Atributo</th><th>Abreviação</th><th>Governa</th></tr>
+      <tr><td>Força</td><td>FOR</td><td>Ataques corpo a corpo, carga, atletismo</td></tr>
+      <tr><td>Destreza</td><td>DES</td><td>Ataques à distância, CA com armadura leve, furtividade</td></tr>
+      <tr><td>Constituição</td><td>CON</td><td>Pontos de vida, concentração de feitiços</td></tr>
+      <tr><td>Inteligência</td><td>INT</td><td>Magias de Mago, investigação, conhecimento arcano</td></tr>
+      <tr><td>Sabedoria</td><td>SAB</td><td>Magias de Clérigo/Druida, percepção, intuição</td></tr>
+      <tr><td>Carisma</td><td>CAR</td><td>Magias de Bardo/Feiticeiro/Paladino, persuasão, enganação</td></tr>
+    </table>
+    <p><strong style="color:var(--gold2)">Modificador:</strong> <span style="color:var(--text2)">(Atributo − 10) ÷ 2, arredondado para baixo. Ex.: Atributo 16 → Modificador +3</span></p>
+  </div>
+
+  <div class="rule-section">
+    <h2>Bônus de Proficiência</h2>
+    <table class="rule-table">
+      <tr><th>Nível</th><th>Bônus de Proficiência</th></tr>
+      <tr><td>1–4</td><td>+2</td></tr>
+      <tr><td>5–8</td><td>+3</td></tr>
+      <tr><td>9–12</td><td>+4</td></tr>
+      <tr><td>13–16</td><td>+5</td></tr>
+      <tr><td>17–20</td><td>+6</td></tr>
+    </table>
+  </div>
+
+  <div class="rule-section">
+    <h2>Classes e Dados de Vida</h2>
+    <table class="rule-table">
+      <tr><th>Classe</th><th>Dado de Vida</th><th>Atributo Principal</th><th>Tipo</th></tr>
+      <tr><td>Bárbaro</td><td>d12</td><td>Força</td><td>Guerreiro</td></tr>
+      <tr><td>Bardo</td><td>d8</td><td>Carisma</td><td>Suporte/Conjurador</td></tr>
+      <tr><td>Clérigo</td><td>d8</td><td>Sabedoria</td><td>Cura/Divino</td></tr>
+      <tr><td>Druida</td><td>d8</td><td>Sabedoria</td><td>Natureza/Conjurador</td></tr>
+      <tr><td>Guerreiro</td><td>d10</td><td>Força ou Destreza</td><td>Combatente</td></tr>
+      <tr><td>Ladino</td><td>d8</td><td>Destreza</td><td>Furtivo/Habilidoso</td></tr>
+      <tr><td>Mago</td><td>d6</td><td>Inteligência</td><td>Arcano</td></tr>
+      <tr><td>Monge</td><td>d8</td><td>Destreza e Sabedoria</td><td>Marcial/Ki</td></tr>
+      <tr><td>Paladino</td><td>d10</td><td>Força e Carisma</td><td>Sagrado/Combatente</td></tr>
+      <tr><td>Patrulheiro</td><td>d10</td><td>Destreza e Sabedoria</td><td>Rastreador</td></tr>
+      <tr><td>Feiticeiro</td><td>d6</td><td>Carisma</td><td>Inato/Conjurador</td></tr>
+      <tr><td>Bruxo</td><td>d8</td><td>Carisma</td><td>Patrono/Arcano</td></tr>
+    </table>
+  </div>
+
+  <div class="rule-section">
+    <h2>Sistema de Combate</h2>
+    <h3 style="color:var(--gold2);margin-bottom:.5rem">Ordem de Iniciativa</h3>
+    <p>No início de cada encontro, todos rolam d20 + modificador de Destreza. Quem obtiver maior resultado age primeiro.</p>
+    <h3 style="color:var(--gold2);margin-bottom:.5rem;margin-top:1rem">Ações em Combate</h3>
+    <table class="rule-table">
+      <tr><th>Ação</th><th>Descrição</th></tr>
+      <tr><td>Atacar</td><td>Role d20 + modificador + BP (se proficiente). Se ≥ CA do alvo, acerta.</td></tr>
+      <tr><td>Conjurar Feitiço</td><td>Siga as regras do feitiço. Alguns exigem teste de resistência do alvo.</td></tr>
+      <tr><td>Correr</td><td>Dobra o deslocamento naquele turno.</td></tr>
+      <tr><td>Desviar</td><td>Ataques contra você têm desvantagem; você tem vantagem em salvaguardas de DES.</td></tr>
+      <tr><td>Ajudar</td><td>Dá vantagem em um teste a um aliado próximo.</td></tr>
+      <tr><td>Esconder</td><td>Role Furtividade (DES) vs. Percepção (SAB) dos inimigos.</td></tr>
+      <tr><td>Usar objeto</td><td>Interagir com um item, beber poção, etc.</td></tr>
+    </table>
+    <h3 style="color:var(--gold2);margin-bottom:.5rem;margin-top:1rem">Acerto Crítico</h3>
+    <p>Um resultado natural de 20 no dado de ataque é acerto crítico: role todos os dados de dano duas vezes.</p>
+    <h3 style="color:var(--gold2);margin-bottom:.5rem;margin-top:1rem">Vantagem e Desvantagem</h3>
+    <p>Vantagem: role dois d20, use o maior. Desvantagem: role dois d20, use o menor. Múltiplas fontes não se acumulam.</p>
+  </div>
+
+  <div class="rule-section">
+    <h2>Descanso</h2>
+    <table class="rule-table">
+      <tr><th>Tipo</th><th>Duração</th><th>Benefícios</th></tr>
+      <tr><td>Descanso Curto</td><td>1 hora</td><td>Gastar Dados de Vida para recuperar PV (1 dado + mod. CON por dado)</td></tr>
+      <tr><td>Descanso Longo</td><td>8 horas</td><td>Recupera todos os PV; recupera metade dos Dados de Vida; recursos de classe recarregados</td></tr>
+    </table>
+  </div>
+
+  <div class="rule-section">
+    <h2>Raças Comuns</h2>
+    <table class="rule-table">
+      <tr><th>Raça</th><th>Bônus de Atributo</th><th>Velocidade</th><th>Característica Especial</th></tr>
+      <tr><td>Humano</td><td>+1 em todos os atributos</td><td>9m</td><td>Versatilidade</td></tr>
+      <tr><td>Elfo (Alto)</td><td>+2 DES, +1 INT</td><td>9m</td><td>Visão no Escuro, Sentidos Aguçados, Transe</td></tr>
+      <tr><td>Anão (Colina)</td><td>+2 CON, +1 SAB</td><td>7,5m</td><td>Resiliência Anã, Resistência a Veneno</td></tr>
+      <tr><td>Halfling</td><td>+2 DES, +1 CAR</td><td>7,5m</td><td>Sortudo, Corajoso, Agilidade Halfling</td></tr>
+      <tr><td>Meio-Elfo</td><td>+2 CAR, +1 em dois outros</td><td>9m</td><td>Visão no Escuro, Resistência Feérica, 2 perícias extras</td></tr>
+      <tr><td>Tiefling</td><td>+2 CAR, +1 INT</td><td>9m</td><td>Visão no Escuro, Resistência a Fogo, feitiços inatos</td></tr>
+      <tr><td>Draconato</td><td>+2 FOR, +1 CAR</td><td>9m</td><td>Resistência dracônica, Arma de Sopro</td></tr>
+    </table>
+  </div>
+
+  <div class="rule-section">
+    <h2>XP e Subida de Nível</h2>
+    <table class="rule-table">
+      <tr><th>Nível</th><th>XP Total</th><th>BP</th></tr>
+      <tr><td>1</td><td>0</td><td>+2</td></tr>
+      <tr><td>2</td><td>300</td><td>+2</td></tr>
+      <tr><td>3</td><td>900</td><td>+2</td></tr>
+      <tr><td>4</td><td>2.700</td><td>+2</td></tr>
+      <tr><td>5</td><td>6.500</td><td>+3</td></tr>
+      <tr><td>6</td><td>14.000</td><td>+3</td></tr>
+      <tr><td>7</td><td>23.000</td><td>+3</td></tr>
+      <tr><td>8</td><td>34.000</td><td>+3</td></tr>
+      <tr><td>9</td><td>48.000</td><td>+4</td></tr>
+      <tr><td>10</td><td>64.000</td><td>+4</td></tr>
+    </table>
+  </div>
+</div>
+
+<script>
+// ========== STATE ==========
+let state = {
+  characters: [],
+  rooms: [],
+  currentRoom: null,
+  currentChar: null,
+  chatHistory: [],
+  gmTyping: false
+};
+
+// ========== STORAGE (localStorage para produção) ==========
+function saveState() {
+  try {
+    localStorage.setItem('dnd-characters', JSON.stringify(state.characters));
+    localStorage.setItem('dnd-rooms', JSON.stringify(state.rooms));
+  } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const chars = localStorage.getItem('dnd-characters');
+    const rooms = localStorage.getItem('dnd-rooms');
+    if (chars) state.characters = JSON.parse(chars) || [];
+    if (rooms) state.rooms = JSON.parse(rooms) || [];
+  } catch(e) {}
+}
+
+// ========== NAVIGATION ==========
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-' + p).classList.add('active');
+  const pages = ['home','characters','rooms','rules'];
+  const idx = pages.indexOf(p);
+  const btns = document.querySelectorAll('.nav-btn');
+  if (idx >= 0) btns[idx].classList.add('active');
+  if (p === 'characters') renderCharList();
+  if (p === 'rooms') renderRoomsList();
+}
+
+// ========== TOAST ==========
+function toast(msg, type='') {
+  const el = document.createElement('div');
+  el.className = 'toast-item ' + type;
+  el.textContent = msg;
+  document.getElementById('toast').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// ========== MODAL ==========
+function openModal(html) {
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+// ========== DICE ==========
+function rollD20() { return Math.floor(Math.random() * 20) + 1; }
+function rollDie(n) { return Math.floor(Math.random() * n) + 1; }
+
+function rollDice() {
+  const r = rollD20();
+  const isCrit = r === 20, isFail = r === 1;
+  const msg = isCrit ? `🎲 Acerto Crítico! d20 = ${r} ✨` : isFail ? `🎲 Falha Crítica! d20 = ${r} 💀` : `🎲 Rolagem: d20 = ${r}`;
+  addChatMsg(msg, 'system', null, true);
+  if (state.currentRoom) sendQuickAction(`[ROLL] Rolei um d20 e obtive ${r}${isCrit?' (ACERTO CRÍTICO!)':isFail?' (FALHA CRÍTICA!)':''}.`);
+}
+
+function rollDiceCustom() {
+  const sides = prompt('Quantas faces? (4, 6, 8, 10, 12, 20, 100)', '20');
+  if (!sides) return;
+  const n = parseInt(sides);
+  if (isNaN(n) || n < 2) { toast('Número inválido', 'red'); return; }
+  const r = rollDie(n);
+  addChatMsg(`🎲 d${n} = ${r}`, 'system', null, true);
+}
+
+// ========== CHARACTERS ==========
+const CLASSES = ['Bárbaro','Bardo','Clérigo','Druida','Guerreiro','Ladino','Mago','Monge','Paladino','Patrulheiro','Feiticeiro','Bruxo'];
+const RACES = ['Humano','Elfo (Alto)','Elfo (Floresta)','Anão (Colina)','Anão (Montanha)','Halfling (Pés Leves)','Halfling (Robusto)','Meio-Elfo','Meio-Orc','Tiefling','Draconato','Gnomo'];
+const BACKGROUNDS = ['Acólito','Charlatão','Criminal','Entretenedor','Herói do Povo','Nobre','Forasteiro','Sábio','Marinheiro','Soldado'];
+
+function statMod(v) { return Math.floor((v - 10) / 2); }
+function modStr(v) { const m = statMod(v); return (m >= 0 ? '+' : '') + m; }
+function profBonus(lvl) { return Math.floor((lvl - 1) / 4) + 2; }
+
+function calcHP(charClass, level, conMod) {
+  const hitDice = {Bárbaro:12,Guerreiro:10,Paladino:10,Patrulheiro:10,Bardo:8,Clérigo:8,Druida:8,Ladino:8,Monge:8,Bruxo:8,Feiticeiro:6,Mago:6};
+  const hd = hitDice[charClass] || 8;
+  return hd + conMod + (level - 1) * (Math.ceil(hd / 2) + 1 + conMod);
+}
+
+function openCreateCharModal() {
+  openModal(`
+    <h2>Criar Personagem</h2>
+    <hr class="divider">
+    <div class="form-group"><label>Nome do Personagem</label><input type="text" id="cn-name" placeholder="Ex: Aldric Stonehammer"></div>
+    <div class="grid-2">
+      <div class="form-group"><label>Classe</label><select id="cn-class">${CLASSES.map(c=>`<option>${c}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Raça</label><select id="cn-race">${RACES.map(r=>`<option>${r}</option>`).join('')}</select></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Antecedente</label><select id="cn-bg">${BACKGROUNDS.map(b=>`<option>${b}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Alinhamento</label><select id="cn-align">
+        <option>Leal e Bom</option><option>Neutro e Bom</option><option>Caótico e Bom</option>
+        <option>Leal e Neutro</option><option>Neutro</option><option>Caótico e Neutro</option>
+        <option>Leal e Mau</option><option>Neutro e Mau</option><option>Caótico e Mau</option>
+      </select></div>
+    </div>
+    <h3 style="margin-bottom:1rem;color:var(--gold2)">Atributos Base <span style="color:var(--text3);font-size:.8rem;font-weight:normal">(padrão: 15,14,13,12,10,8)</span></h3>
+    <div class="grid-6">
+      ${['FOR','DES','CON','INT','SAB','CAR'].map(a=>`
+        <div class="form-group" style="text-align:center"><label>${a}</label>
+        <input type="number" id="cn-${a}" value="10" min="1" max="20" style="text-align:center"></div>`).join('')}
+    </div>
+    <div class="form-group"><label>História do Personagem</label><textarea id="cn-bio" placeholder="Conte a história de origem do seu personagem..."></textarea></div>
+    <div style="margin-top:1rem;display:flex;gap:.75rem;flex-wrap:wrap">
+      <button class="btn btn-solid" onclick="createChar()">Criar Personagem</button>
+      <button class="btn" onclick="rollAllStats()">🎲 Rolar Atributos</button>
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+    </div>
+  `);
+}
+
+function rollAllStats() {
+  ['FOR','DES','CON','INT','SAB','CAR'].forEach(a => {
+    const rolls = [rollDie(6),rollDie(6),rollDie(6),rollDie(6)].sort((a,b)=>a-b);
+    rolls.shift();
+    document.getElementById('cn-'+a).value = rolls.reduce((s,v)=>s+v,0);
+  });
+  toast('Atributos rolados! 🎲');
+}
+
+function createChar() {
+  const name = document.getElementById('cn-name').value.trim();
+  if (!name) { toast('Nome obrigatório','red'); return; }
+  const cl = document.getElementById('cn-class').value;
+  const race = document.getElementById('cn-race').value;
+  const bg = document.getElementById('cn-bg').value;
+  const align = document.getElementById('cn-align').value;
+  const bio = document.getElementById('cn-bio').value;
+  const stats = {};
+  ['FOR','DES','CON','INT','SAB','CAR'].forEach(a => { stats[a] = parseInt(document.getElementById('cn-'+a).value) || 10; });
+  const conMod = statMod(stats.CON);
+  const maxHP = calcHP(cl, 1, conMod);
+  const char = {
+    id: Date.now().toString(), name, class: cl, race, background: bg, alignment: align, bio,
+    level: 1, xp: 0, stats, currentHP: maxHP, maxHP, tempHP: 0,
+    ac: 10 + statMod(stats.DES), speed: 9,
+    inventory: ['Mochila', 'Rações de viagem (5 dias)', 'Corda (15m)', 'Tocha (10)', '5 PO'],
+    notes: ''
+  };
+  state.characters.push(char);
+  saveState(); renderCharList(); closeModal();
+  toast(name + ' criado(a)! ⚔️', 'green');
+}
+
+function renderCharList() {
+  const el = document.getElementById('char-list');
+  if (!state.characters.length) {
+    el.innerHTML = `<div class="card" style="text-align:center;padding:3rem">
+      <p style="font-size:2rem;margin-bottom:.5rem">🧙‍♂️</p><h3>Nenhum personagem ainda</h3>
+      <p>Crie seu primeiro herói para começar a aventura!</p><br>
+      <button class="btn btn-solid" onclick="openCreateCharModal()">Criar Personagem</button></div>`;
+    return;
+  }
+  el.innerHTML = state.characters.map(c => `
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
+      <div style="flex:1;min-width:200px">
+        <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.5rem">
+          <span style="font-size:1.5rem">${classIcon(c.class)}</span>
+          <div>
+            <h3 style="margin:0">${c.name}</h3>
+            <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.25rem">
+              <span class="badge badge-gold">Nível ${c.level} ${c.class}</span>
+              <span class="badge badge-purple">${c.race}</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:1.5rem;font-size:.82rem;color:var(--text2);flex-wrap:wrap">
+          <span>❤️ ${c.currentHP}/${c.maxHP} PV</span>
+          <span>🛡 CA ${c.ac}</span>
+          <span>⭐ ${c.xp} XP</span>
+        </div>
+        <div class="hp-bar" style="max-width:200px"><div class="hp-fill" style="width:${Math.max(0,c.currentHP/c.maxHP*100)}%"></div></div>
+      </div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn btn-sm" onclick="viewChar('${c.id}')">Ver Ficha</button>
+        <button class="btn btn-sm" onclick="editChar('${c.id}')">Editar</button>
+        <button class="btn btn-sm btn-red" onclick="deleteChar('${c.id}')">Excluir</button>
+      </div>
+    </div>`).join('');
+}
+
+function classIcon(cl) {
+  const icons = {Bárbaro:'⚔️',Bardo:'🎵',Clérigo:'✝️',Druida:'🌿',Guerreiro:'🗡️',Ladino:'🗡',Mago:'📚',Monge:'👊',Paladino:'🛡',Patrulheiro:'🏹',Feiticeiro:'🔮',Bruxo:'💀'};
+  return icons[cl] || '🧙';
+}
+
+function deleteChar(id) {
+  if (!confirm('Excluir este personagem?')) return;
+  state.characters = state.characters.filter(c => c.id !== id);
+  saveState(); renderCharList(); toast('Personagem excluído');
+}
+
+function viewChar(id) {
+  const c = state.characters.find(ch => ch.id === id);
+  if (!c) return;
+  const pb = profBonus(c.level);
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem">
+      <div>
+        <h2 style="margin-bottom:.25rem">${c.name}</h2>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <span class="badge badge-gold">Nível ${c.level} ${c.class}</span>
+          <span class="badge badge-purple">${c.race}</span>
+          <span class="badge badge-green">${c.background}</span>
+        </div>
+        <p style="margin:.5rem 0 0;font-size:.82rem;color:var(--text3)">${c.alignment} · ${c.xp} XP · BP +${pb}</p>
+      </div>
+    </div>
+    <h3 style="color:var(--gold2);margin-bottom:.75rem">Pontos de Vida</h3>
+    <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-bottom:1rem">
+      <div><span style="color:var(--text2);font-size:.8rem">ATUAL</span><br><span style="font-size:1.8rem;color:var(--gold)">${c.currentHP}</span></div>
+      <div><span style="color:var(--text2);font-size:.8rem">MÁXIMO</span><br><span style="font-size:1.8rem">${c.maxHP}</span></div>
+      <div><span style="color:var(--text2);font-size:.8rem">TEMP</span><br><span style="font-size:1.8rem">${c.tempHP}</span></div>
+      <div><span style="color:var(--text2);font-size:.8rem">CA</span><br><span style="font-size:1.8rem">${c.ac}</span></div>
+      <div><span style="color:var(--text2);font-size:.8rem">VEL</span><br><span style="font-size:1.8rem">${c.speed}m</span></div>
+    </div>
+    <div class="hp-bar"><div class="hp-fill" style="width:${Math.max(0,c.currentHP/c.maxHP*100)}%"></div></div>
+    <div style="display:flex;gap:.5rem;margin:.75rem 0 1.5rem;flex-wrap:wrap">
+      <input type="number" id="hp-change" placeholder="Qtd PV" style="width:120px">
+      <button class="btn btn-sm btn-green" onclick="healChar('${c.id}')">+ Curar</button>
+      <button class="btn btn-sm btn-red" onclick="damageChar('${c.id}')">- Dano</button>
+      <button class="btn btn-sm" onclick="addXP('${c.id}')">+ XP</button>
+    </div>
+    <h3 style="color:var(--gold2);margin-bottom:.75rem">Atributos</h3>
+    <div class="grid-6" style="margin-bottom:1.5rem">
+      ${['FOR','DES','CON','INT','SAB','CAR'].map(a=>`
+        <div class="stat-box">
+          <div class="val">${c.stats[a]||10}</div>
+          <div class="mod">${modStr(c.stats[a]||10)}</div>
+          <div class="name">${a}</div>
+        </div>`).join('')}
+    </div>
+    <h3 style="color:var(--gold2);margin-bottom:.75rem">Inventário</h3>
+    <div style="display:flex;gap:.5rem;margin-bottom:.75rem">
+      <input type="text" id="inv-add" placeholder="Adicionar item...">
+      <button class="btn btn-sm" onclick="addItem('${c.id}')">+ Adicionar</button>
+    </div>
+    <div style="max-height:150px;overflow-y:auto;border:1px solid var(--border2);border-radius:4px;padding:.5rem">
+      ${(c.inventory||[]).map((it,i)=>`<div class="inv-item"><span>${it}</span>
+        <button class="btn btn-sm btn-red" onclick="removeItem('${c.id}',${i});closeModal();viewChar('${c.id}')">✕</button>
+      </div>`).join('') || '<p style="color:var(--text3);font-size:.85rem;padding:.5rem">Inventário vazio</p>'}
+    </div>
+    <div style="margin-top:1rem">
+      <label>Notas do Personagem</label>
+      <textarea id="char-notes" style="min-height:80px">${c.notes||''}</textarea>
+      <button class="btn btn-sm" onclick="saveNotes('${c.id}')" style="margin-top:.5rem">Salvar Notas</button>
+    </div>
+    ${c.bio ? `<hr class="divider"><h3 style="color:var(--gold2);margin-bottom:.5rem">História</h3><p style="font-size:.88rem">${c.bio}</p>` : ''}
+  `);
+}
+
+function healChar(id) {
+  const c = state.characters.find(ch=>ch.id===id);
+  const amt = parseInt(document.getElementById('hp-change').value);
+  if (!c||isNaN(amt)||amt<=0){toast('Valor inválido','red');return;}
+  c.currentHP = Math.min(c.maxHP, c.currentHP+amt);
+  saveState(); toast(`+${amt} PV curados! ❤️`,'green'); closeModal(); viewChar(id);
+}
+
+function damageChar(id) {
+  const c = state.characters.find(ch=>ch.id===id);
+  const amt = parseInt(document.getElementById('hp-change').value);
+  if (!c||isNaN(amt)||amt<=0){toast('Valor inválido','red');return;}
+  c.currentHP = Math.max(0, c.currentHP-amt);
+  saveState();
+  if (c.currentHP===0) toast(`${c.name} está morrendo! ☠️`,'red'); else toast(`-${amt} PV!`,'red');
+  closeModal(); viewChar(id);
+}
+
+function addXP(id) {
+  const c = state.characters.find(ch=>ch.id===id);
+  const amt = parseInt(prompt('Quanto XP adicionar?','0'));
+  if (!c||isNaN(amt)||amt<=0) return;
+  c.xp += amt;
+  const thresholds = [0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000];
+  const newLevel = thresholds.findIndex(t=>t>c.xp);
+  const lvl = newLevel===-1?20:newLevel;
+  if (lvl > c.level) {
+    c.level = lvl;
+    const newMaxHP = calcHP(c.class, lvl, statMod(c.stats.CON));
+    const hpGain = newMaxHP - c.maxHP;
+    c.maxHP = newMaxHP;
+    c.currentHP = Math.min(c.currentHP+hpGain, c.maxHP);
+    toast(`⬆️ ${c.name} subiu para o Nível ${lvl}! +${hpGain} PV`,'green');
+  } else {
+    toast(`+${amt} XP adicionado!`,'green');
+  }
+  saveState(); closeModal(); viewChar(id);
+  if (state.currentRoom) updateSidebarChar();
+}
+
+function addItem(id) {
+  const c = state.characters.find(ch=>ch.id===id);
+  const item = document.getElementById('inv-add').value.trim();
+  if (!c||!item) return;
+  c.inventory = c.inventory||[];
+  c.inventory.push(item);
+  saveState(); closeModal(); viewChar(id); toast('Item adicionado!','green');
+}
+
+function removeItem(id,idx) {
+  const c = state.characters.find(ch=>ch.id===id);
+  if (!c) return;
+  c.inventory.splice(idx,1);
+  saveState();
+}
+
+function saveNotes(id) {
+  const c = state.characters.find(ch=>ch.id===id);
+  if (!c) return;
+  c.notes = document.getElementById('char-notes').value;
+  saveState(); toast('Notas salvas!');
+}
+
+function editChar(id) {
+  const c = state.characters.find(ch=>ch.id===id);
+  if (!c) return;
+  openModal(`
+    <h2>Editar ${c.name}</h2><hr class="divider">
+    <div class="form-group"><label>Nome</label><input type="text" id="ec-name" value="${c.name}"></div>
+    <div class="grid-2">
+      <div class="form-group"><label>Classe</label><select id="ec-class">${CLASSES.map(cl=>`<option ${cl===c.class?'selected':''}>${cl}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Raça</label><select id="ec-race">${RACES.map(r=>`<option ${r===c.race?'selected':''}>${r}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-group"><label>Nível</label><input type="number" id="ec-level" value="${c.level}" min="1" max="20"></div>
+    <h3 style="color:var(--gold2);margin-bottom:.75rem">Atributos</h3>
+    <div class="grid-6">
+      ${['FOR','DES','CON','INT','SAB','CAR'].map(a=>`
+        <div class="form-group" style="text-align:center"><label>${a}</label>
+        <input type="number" id="ec-${a}" value="${c.stats[a]||10}" min="1" max="20" style="text-align:center"></div>`).join('')}
+    </div>
+    <div style="margin-top:1rem;display:flex;gap:.75rem">
+      <button class="btn btn-solid" onclick="saveEditChar('${id}')">Salvar</button>
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+    </div>
+  `);
+}
+
+function saveEditChar(id) {
+  const c = state.characters.find(ch=>ch.id===id);
+  if (!c) return;
+  c.name = document.getElementById('ec-name').value.trim()||c.name;
+  c.class = document.getElementById('ec-class').value;
+  c.race = document.getElementById('ec-race').value;
+  c.level = parseInt(document.getElementById('ec-level').value)||1;
+  ['FOR','DES','CON','INT','SAB','CAR'].forEach(a=>{ c.stats[a]=parseInt(document.getElementById('ec-'+a).value)||10; });
+  const newMaxHP = calcHP(c.class,c.level,statMod(c.stats.CON));
+  c.maxHP=newMaxHP; c.currentHP=Math.min(c.currentHP,newMaxHP); c.ac=10+statMod(c.stats.DES);
+  saveState(); renderCharList(); closeModal(); toast('Personagem atualizado! ✅','green');
+}
+
+// ========== ROOMS ==========
+function openCreateRoomModal() {
+  if (!state.characters.length) { toast('Crie um personagem primeiro!','red'); showPage('characters'); return; }
+  openModal(`
+    <h2>Criar Sala de Jogo</h2><hr class="divider">
+    <div class="form-group"><label>Nome da Sala</label><input type="text" id="rm-name" placeholder="Ex: A Masmorra do Dragão Negro"></div>
+    <div class="form-group"><label>Senha da Sala</label><input type="password" id="rm-pass" placeholder="Senha para entrar"></div>
+    <div class="form-group"><label>Seu Personagem</label>
+      <select id="rm-char">${state.characters.map(c=>`<option value="${c.id}">${c.name} — ${c.class} Nível ${c.level}</option>`).join('')}</select>
+    </div>
+    <hr class="divider">
+    <h3 style="color:var(--gold2);margin-bottom:1rem">🌍 O Universo da Aventura</h3>
+    <div class="form-group"><label>Nome do Mundo</label><input type="text" id="rm-world" placeholder="Ex: Faerûn, Eberron, Valdris..."></div>
+    <div class="form-group"><label>Descrição do Mundo</label>
+      <textarea id="rm-desc" placeholder="Descreva o mundo: história, geografia, magia, povos e culturas..." style="min-height:130px"></textarea>
+    </div>
+    <div class="form-group"><label>Facções Rivais</label>
+      <textarea id="rm-factions" placeholder="Descreva as facções que rivalizam neste mundo..." style="min-height:100px"></textarea>
+    </div>
+    <div class="form-group"><label>Premissa da Aventura</label>
+      <textarea id="rm-premise" placeholder="Qual é o ponto de partida? O que convocou os heróis?" style="min-height:80px"></textarea>
+    </div>
+    <div style="margin-top:1rem;display:flex;gap:.75rem;flex-wrap:wrap">
+      <button class="btn btn-solid" onclick="createRoom()">Criar Sala</button>
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+    </div>
+  `);
+}
+
+function createRoom() {
+  const name = document.getElementById('rm-name').value.trim();
+  const pass = document.getElementById('rm-pass').value.trim();
+  const charId = document.getElementById('rm-char').value;
+  const world = document.getElementById('rm-world').value.trim();
+  const desc = document.getElementById('rm-desc').value.trim();
+  const factions = document.getElementById('rm-factions').value.trim();
+  const premise = document.getElementById('rm-premise').value.trim();
+  if (!name||!pass){toast('Nome e senha obrigatórios','red');return;}
+  if (!world||!desc){toast('Descreva o mundo da aventura','red');return;}
+  const char = state.characters.find(c=>c.id===charId);
+  const room = {
+    id: Date.now().toString(), name, password: pass,
+    world: {name:world, description:desc, factions, premise},
+    players: [{charId, charName:char.name, charClass:char.class}],
+    maxPlayers: 4, createdAt: new Date().toISOString(), chatLog: []
+  };
+  state.rooms.push(room);
+  saveState(); renderRoomsList(); closeModal();
+  toast(`Sala "${name}" criada! 🏰`,'green');
+  enterRoom(room.id, char);
+}
+
+function renderRoomsList() {
+  const el = document.getElementById('rooms-list');
+  if (!state.rooms.length) {
+    el.innerHTML = `<div class="card" style="text-align:center;padding:3rem">
+      <p style="font-size:2rem;margin-bottom:.5rem">🏰</p><h3>Nenhuma sala disponível</h3>
+      <p>Crie a primeira sala e convide seus amigos para a aventura!</p><br>
+      <button class="btn btn-solid" onclick="openCreateRoomModal()">Criar Sala</button></div>`;
+    return;
+  }
+  el.innerHTML = state.rooms.map(r=>`
+    <div class="room-card">
+      <div class="room-info" style="flex:1;min-width:200px">
+        <h3>${r.name}</h3>
+        <div class="room-meta" style="display:flex;gap:.75rem;font-size:.78rem;color:var(--text3);flex-wrap:wrap;margin:.3rem 0">
+          <span>🌍 ${r.world?.name||'Mundo Desconhecido'}</span>
+          <span>👥 ${r.players.length}/${r.maxPlayers}</span>
+          <span>📅 ${new Date(r.createdAt).toLocaleDateString('pt-BR')}</span>
+        </div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem">
+          ${r.players.map(p=>`<span class="badge badge-purple">${p.charName}</span>`).join('')}
+        </div>
+      </div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn btn-sm" onclick="joinRoomPrompt('${r.id}')">Entrar</button>
+        <button class="btn btn-sm btn-red" onclick="deleteRoom('${r.id}')">Excluir</button>
+      </div>
+    </div>`).join('');
+}
+
+function joinRoomPrompt(roomId) {
+  if (!state.characters.length){toast('Crie um personagem primeiro!','red');return;}
+  const room = state.rooms.find(r=>r.id===roomId);
+  if (!room) return;
+  openModal(`
+    <h2>Entrar em "${room.name}"</h2>
+    <p style="font-size:.85rem">Mundo: <strong>${room.world?.name}</strong> · ${room.players.length}/${room.maxPlayers} jogadores</p>
+    <hr class="divider">
+    <div class="form-group"><label>Senha da Sala</label><input type="password" id="join-pass" placeholder="Digite a senha"></div>
+    <div class="form-group"><label>Seu Personagem</label>
+      <select id="join-char">${state.characters.map(c=>`<option value="${c.id}">${c.name} — ${c.class} Nível ${c.level}</option>`).join('')}</select>
+    </div>
+    <div style="margin-top:1rem;display:flex;gap:.75rem">
+      <button class="btn btn-solid" onclick="joinRoom('${roomId}')">Entrar na Aventura</button>
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+    </div>
+  `);
+}
+
+function joinRoom(roomId) {
+  const room = state.rooms.find(r=>r.id===roomId);
+  if (!room) return;
+  const pass = document.getElementById('join-pass').value;
+  if (pass!==room.password){toast('Senha incorreta!','red');return;}
+  if (room.players.length>=room.maxPlayers){toast('Sala cheia!','red');return;}
+  const charId = document.getElementById('join-char').value;
+  const char = state.characters.find(c=>c.id===charId);
+  if (!room.players.find(p=>p.charId===charId)) {
+    room.players.push({charId, charName:char.name, charClass:char.class});
+    saveState();
+  }
+  closeModal(); enterRoom(roomId, char);
+}
+
+function deleteRoom(id) {
+  if (!confirm('Excluir esta sala?')) return;
+  state.rooms = state.rooms.filter(r=>r.id!==id);
+  saveState(); renderRoomsList(); toast('Sala excluída');
+}
+
+// ========== GAME ROOM ==========
+function enterRoom(roomId, char) {
+  state.currentRoom = state.rooms.find(r=>r.id===roomId);
+  state.currentChar = char;
+  state.chatHistory = [];
+  if (state.currentRoom.chatLog?.length) state.chatHistory = [...state.currentRoom.chatLog];
+  document.getElementById('game-room-name').textContent = state.currentRoom.name;
+  document.getElementById('game-world-name').textContent = '🌍 ' + (state.currentRoom.world?.name||'');
+  document.getElementById('game-players-badge').textContent = `👥 ${state.currentRoom.players.length}/${state.currentRoom.maxPlayers}`;
+  showPage('game');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const msgs = document.getElementById('chat-messages');
+  msgs.innerHTML = '';
+  if (state.chatHistory.length) {
+    state.chatHistory.forEach(m=>addChatMsgRaw(m.text, m.type, m.sender, false));
+  } else {
+    addChatMsg('⚔️ Bem-vindos à aventura! O Mestre está preparando a cena...','system',null,true);
+    callGM(`[INÍCIO DA AVENTURA] Os aventureiros acabam de se reunir. Mestre, por favor, narre a abertura desta aventura no mundo de ${state.currentRoom.world?.name}, apresentando a premissa: "${state.currentRoom.world?.premise||'Uma nova aventura começa'}". Seja épico e imersivo.`, true);
+  }
+  updateSidebarChar(); updateSidebarInventory();
+}
+
+function leaveGame() {
+  if (state.currentRoom) { state.currentRoom.chatLog = state.chatHistory.slice(-50); saveState(); }
+  state.currentRoom = null; state.currentChar = null;
+  showPage('rooms'); renderRoomsList();
+}
+
+function updateSidebarChar() {
+  const c = state.currentChar;
+  if (!c) return;
+  document.getElementById('sidebar-char-content').innerHTML = `
+    <div class="cs-mini">
+      <div class="cs-row"><span>${c.name}</span></div>
+      <div class="cs-row"><span>Nível</span><span>${c.level} ${c.class}</span></div>
+      <div class="cs-row"><span>PV</span><span style="color:${c.currentHP<c.maxHP*.3?'var(--red2)':'var(--success2)'}">${c.currentHP}/${c.maxHP}</span></div>
+      <div class="cs-row"><span>CA</span><span>${c.ac}</span></div>
+      <div class="cs-row"><span>XP</span><span>${c.xp}</span></div>
+    </div>
+    <div class="hp-bar" style="margin-top:.5rem"><div class="hp-fill" style="width:${Math.max(0,c.currentHP/c.maxHP*100)}%"></div></div>
+    <div style="display:flex;gap:.4rem;margin-top:.5rem">
+      <input type="number" id="sb-hp" placeholder="PV" style="width:70px;padding:.3rem .5rem;font-size:.8rem">
+      <button class="btn btn-sm btn-green" onclick="sbHeal()" title="Curar">+</button>
+      <button class="btn btn-sm btn-red" onclick="sbDamage()" title="Dano">-</button>
+    </div>`;
+}
+
+function sbHeal() {
+  const v=parseInt(document.getElementById('sb-hp').value);
+  if(isNaN(v)||v<=0) return;
+  state.currentChar.currentHP=Math.min(state.currentChar.maxHP,state.currentChar.currentHP+v);
+  saveState(); updateSidebarChar(); toast(`+${v} PV!`,'green');
+}
+function sbDamage() {
+  const v=parseInt(document.getElementById('sb-hp').value);
+  if(isNaN(v)||v<=0) return;
+  state.currentChar.currentHP=Math.max(0,state.currentChar.currentHP-v);
+  saveState(); updateSidebarChar();
+  if(state.currentChar.currentHP===0) toast('⚠️ Inconsciente!','red'); else toast(`-${v} PV!`,'red');
+}
+
+function updateSidebarInventory() {
+  const c = state.currentChar;
+  if (!c) return;
+  const items = (c.inventory||[]).slice(0,8);
+  document.getElementById('sidebar-inv-content').innerHTML = items.length
+    ? items.map(it=>`<div class="inv-item"><span>${it}</span></div>`).join('')
+      + (c.inventory.length>8?`<div style="font-size:.75rem;color:var(--text3);padding:.35rem 0">+${c.inventory.length-8} mais...</div>`:'')
+    : '<p style="color:var(--text3);font-size:.82rem">Inventário vazio</p>';
+}
+
+function openSheetInGame() { if(state.currentChar) viewChar(state.currentChar.id); }
+
+function openInventoryModal() {
+  if (!state.currentChar) return;
+  const c = state.currentChar;
+  openModal(`
+    <h2>🎒 Inventário — ${c.name}</h2>
+    <div style="display:flex;gap:.5rem;margin-bottom:1rem">
+      <input type="text" id="game-inv-add" placeholder="Adicionar item...">
+      <button class="btn btn-sm" onclick="gameAddItem()">+ Adicionar</button>
+    </div>
+    <div style="max-height:300px;overflow-y:auto">
+      ${(c.inventory||[]).map((it,i)=>`
+        <div class="inv-item"><span>${it}</span>
+          <button class="btn btn-sm btn-red" onclick="gameRemoveItem(${i})">✕</button>
+        </div>`).join('')||'<p style="color:var(--text3)">Inventário vazio</p>'}
+    </div>`);
+}
+
+function gameAddItem() {
+  const item = document.getElementById('game-inv-add').value.trim();
+  if (!item||!state.currentChar) return;
+  state.currentChar.inventory=state.currentChar.inventory||[];
+  state.currentChar.inventory.push(item);
+  saveState(); updateSidebarInventory(); closeModal(); openInventoryModal();
+}
+
+function gameRemoveItem(idx) {
+  state.currentChar.inventory.splice(idx,1);
+  saveState(); updateSidebarInventory(); closeModal(); openInventoryModal();
+}
+
+// ========== CHAT ==========
+function addChatMsg(text, type='player', sender=null, save=true) {
+  addChatMsgRaw(text, type, sender, save);
+}
+
+function addChatMsgRaw(text, type, sender, save) {
+  const msgs = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg msg-'+type;
+  const label = sender||(type==='gm'?'🎭 Mestre':type==='player'?('⚔️ '+(state.currentChar?.name||'Você')):'');
+  div.innerHTML = label
+    ? `<strong>${label}</strong><br>${text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>')}`
+    : text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  if (save && state.currentRoom) {
+    state.chatHistory.push({text, type, sender:label});
+    state.currentRoom.chatLog = state.chatHistory.slice(-50);
+    saveState();
+  }
+}
+
+function addLoadingMsg() {
+  const msgs = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className='msg msg-gm'; div.id='gm-loading';
+  div.innerHTML='<strong>🎭 Mestre</strong><br><div class="loading"><div class="dot"></div><div class="dot"></div><div class="dot"></div><span>Narrando...</span></div>';
+  msgs.appendChild(div); msgs.scrollTop=msgs.scrollHeight;
+}
+function removeLoadingMsg() { const el=document.getElementById('gm-loading'); if(el) el.remove(); }
+
+function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text||state.gmTyping) return;
+  input.value='';
+  addChatMsg(text,'player');
+  callGM(text);
+}
+
+function sendQuickAction(action) {
+  if (state.gmTyping) return;
+  addChatMsg(action,'player');
+  callGM(action);
+}
+
+// ========== AI GM — chama /api/gm (seguro) ==========
+function buildGMContext() {
+  const room = state.currentRoom;
+  const chars = room.players.map(p=>{
+    const c = state.characters.find(ch=>ch.id===p.charId);
+    if (!c) return null;
+    return `PERSONAGEM: ${c.name}
+  Raça: ${c.race} | Classe: ${c.class} | Nível: ${c.level} | Antecedente: ${c.background}
+  Atributos: FOR ${c.stats.FOR}(${modStr(c.stats.FOR)}) DES ${c.stats.DES}(${modStr(c.stats.DES)}) CON ${c.stats.CON}(${modStr(c.stats.CON)}) INT ${c.stats.INT}(${modStr(c.stats.INT)}) SAB ${c.stats.SAB}(${modStr(c.stats.SAB)}) CAR ${c.stats.CAR}(${modStr(c.stats.CAR)})
+  PV: ${c.currentHP}/${c.maxHP} | CA: ${c.ac} | BP: +${profBonus(c.level)} | Velocidade: ${c.speed}m
+  Inventário: ${(c.inventory||[]).join(', ')||'vazio'}
+  ${c.bio?'História: '+c.bio:''}`;
+  }).filter(Boolean).join('\n\n');
+
+  return `Você é o Mestre de uma partida de Dungeons & Dragons 5ª Edição. Conhece TODAS as regras do D&D 5e com precisão.
+
+MUNDO DA AVENTURA:
+Nome: ${room.world?.name}
+Descrição: ${room.world?.description}
+Facções: ${room.world?.factions||'Não especificadas'}
+Premissa: ${room.world?.premise||'Uma nova aventura'}
+
+PERSONAGENS NA PARTIDA:
+${chars}
+
+INSTRUÇÕES:
+- Narre de forma épica e imersiva em português do Brasil
+- Aplique as regras de D&D 5e rigorosamente
+- Em combate, solicite rolagens de iniciativa, ataque e dano
+- Adapte desafios ao nível dos personagens
+- Use as fichas dos personagens para determinar o que podem fazer
+- Quando personagens ganham XP, informe os valores
+- Máximo de 3 parágrafos por resposta
+- Use [ROLAGEM NECESSÁRIA: d20 + X] quando precisar de testes`;
+}
+
+async function callGM(playerMessage) {
+  if (state.gmTyping) return;
+  state.gmTyping = true;
+  addLoadingMsg();
+
+  const systemPrompt = buildGMContext();
+  const messages = [];
+  const history = state.chatHistory.filter(m=>m.type!=='system').slice(-12);
+  for (const m of history) {
+    if (m.type==='gm') messages.push({role:'assistant',content:m.text});
+    else if (m.type==='player') messages.push({role:'user',content:m.text});
+  }
+  if (!messages.length || messages[messages.length-1].role!=='user') {
+    messages.push({role:'user',content:playerMessage});
+  }
+
+  try {
+    const response = await fetch('/api/gm', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({system:systemPrompt, messages})
+    });
+    const data = await response.json();
+    removeLoadingMsg();
+    if (data.error) {
+      addChatMsg(`⚠️ Erro do Mestre: ${data.error}`,'system',null,false);
+    } else {
+      const text = data.content?.map(b=>b.text||'').join('')||'O Mestre hesita...';
+      addChatMsg(text,'gm','🎭 Mestre');
+    }
+  } catch(e) {
+    removeLoadingMsg();
+    addChatMsg('O véu entre os mundos tremeu... Verifique a conexão e tente novamente.','system',null,false);
+  }
+  state.gmTyping = false;
+}
+
+// ========== INIT ==========
+loadState();
+renderCharList();
+renderRoomsList();
+</script>
+</body>
+</html>

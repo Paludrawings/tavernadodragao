@@ -1,0 +1,9 @@
+{
+  "name": "taverna-dragao",
+  "version": "1.0.0",
+  "description": "Plataforma de RPG D&D 5e com Mestre IA",
+  "private": true,
+  "engines": {
+    "node": "18.x"
+  }
+}
